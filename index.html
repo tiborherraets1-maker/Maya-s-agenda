@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
+<link rel="shortcut icon" href="favicon.ico?v=6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agenda">
@@ -616,6 +619,18 @@ body.modal-open { overflow: hidden; }
 .timeline .block .t, .timeline .block.short .t { order: 0; font-size: 11.5px; line-height: 1.25; }
 .timeline .block .n, .timeline .block.short .n { order: 1; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .timeline .block:not(.short) .n { white-space: normal; }
+
+.bee-logo { width: 34px; height: 34px; border-radius: 9px; flex: none; display: block; }
+.login-logo .bee-logo { width: 64px; height: 64px; border-radius: 16px; }
+
+/* Title suggestions */
+.sugg-wrap { position: relative; }
+.sugg { display: grid; gap: 2px; margin-top: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; box-shadow: 0 8px 20px rgb(0 0 0 / .08); }
+.sugg-item { display: grid; gap: 1px; text-align: left; border: 0; background: none; border-radius: 9px; padding: 8px 10px 8px 14px; position: relative; }
+.sugg-item::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--c, var(--line)); }
+.sugg-item:hover, .sugg-item:focus-visible { background: var(--surface-2); }
+.sugg-t { font-weight: 700; color: var(--ink); }
+.sugg-m { font-size: 12.5px; color: var(--muted); }
 </style>
 
 </head>
@@ -1244,14 +1259,14 @@ function openModal(item) {
       ${["event", "deadline", "task"].map(k => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? "checked" : ""}>${KIND_LABEL[k]}</label>`).join("")}
     </div>
     <div class="fields">
-      <div class="field full"><label for="f-title">Titel</label><input id="f-title" name="title" required value="${esc(item.title)}" autocomplete="off"></div>
+      <div class="field full sugg-wrap"><label for="f-title">Titel</label><input id="f-title" name="title" required value="${esc(item.title)}" autocomplete="off" autocapitalize="sentences" aria-autocomplete="list" aria-controls="f-sugg"><div class="sugg" id="f-sugg" role="listbox" hidden></div></div>
       <div class="field full"><label>Categorie</label><div class="cats" id="f-cats">${catRadios(item.cat)}</div>
         <div class="newcat" id="newcat" hidden><input id="f-newcat" placeholder="Naam nieuwe categorie" maxlength="40" autocomplete="off"><input type="color" id="f-newcolor" value="${SWATCHES[CATS.length % SWATCHES.length]}" aria-label="Kleur"><button class="btn small" type="button" data-act="cat-inline-add">Toevoegen</button></div></div>
       <div class="field"><label for="f-date">Datum</label><input id="f-date" type="date" name="date" value="${esc(item.date)}"></div>
       <div class="field" data-for="task event"><label for="f-enddate">Tot en met <span style="text-transform:none;letter-spacing:0;font-weight:600">(meerdere dagen)</span></label><input id="f-enddate" type="date" name="endDate" value="${esc(item.endDate || "")}"></div>
       <div class="field" data-for="task event"><label for="f-subject">Vak / project</label><input id="f-subject" name="subject" value="${esc(item.subject || "")}" list="dl-subjects" autocomplete="off"></div>
-      <div class="field"><label for="f-start-h" data-lbl-start>Begintijd</label>${timePicker("start", item.start, true, "f-start")}</div>
-      <div class="field" data-for="task event"><label for="f-end-h">Eindtijd</label>${timePicker("end", item.end, true, "f-end")}</div>
+      <div class="field"><label for="f-start" data-lbl-start>Begintijd</label>${timePicker("start", item.start, true, "f-start")}</div>
+      <div class="field" data-for="task event"><label for="f-end">Eindtijd</label>${timePicker("end", item.end, true, "f-end")}</div>
       <div class="field full" data-for="task"><label for="f-dl">Hoort bij deadline</label><select id="f-dl" name="deadlineId"><option value="">Geen</option>${dls.map(d => `<option value="${esc(d.id)}" ${d.id === item.deadlineId ? "selected" : ""}>${esc(d.title)} · ${esc(fmtShort(d.date))}</option>`).join("")}</select></div>
       <div class="field full"><label for="f-notes">Notities</label><textarea id="f-notes" name="notes">${esc(item.notes || "")}</textarea></div>
       ${isNew ? `<div class="field" data-for="event task"><label for="f-repeat">Wekelijks herhalen</label><select id="f-repeat" name="repeat"><option value="0">Niet herhalen</option>${[2,4,6,8,10,12,16,20].map(n => `<option value="${n - 1}">${n} weken</option>`).join("")}</select></div>` : ""}
@@ -1329,16 +1344,10 @@ function timeOptions(sel, emptyLabel) {
 }
 // Time picker: a field that opens two wheels (hour, then minutes per quarter), like the iPhone's own wheels.
 function timePicker(name, val, allowEmpty, id) {
-  return `<span class="tpick" data-tp="${name}" data-empty="${allowEmpty ? 1 : 0}">
-    <button type="button" class="tp-field${val ? "" : " empty"}" ${id ? `id="${id}-h" ` : ""}data-act="tp-open" aria-label="${name === "end" ? "Eindtijd" : "Begintijd"} kiezen">${val || (allowEmpty ? "Geen tijd" : "--:--")}</button>
-    <input type="hidden" name="${name}"${id ? ` id="${id}"` : ""} value="${esc(val || "")}"></span>`;
+  // the phone's own time picker (Apple wheels on an iPhone)
+  return `<input type="time" class="tp-native" name="${name}"${id ? ` id="${id}"` : ""} value="${esc(val || "")}" data-prev="${esc(val || "")}" aria-label="${name === "end" ? "Eindtijd" : "Begintijd"}">`;
 }
-function setTP(hidden, val) {
-  hidden.value = val || "";
-  const btn = hidden.closest(".tpick").querySelector(".tp-field");
-  btn.textContent = val || (hidden.closest(".tpick").dataset.empty === "1" ? "Geen tijd" : "--:--");
-  btn.classList.toggle("empty", !val);
-}
+function setTP(input, val) { input.value = val || ""; input.dataset.prev = input.value; }
 function tpChanged(hidden, prev) {
   if (hidden.id === "f-start" && hidden.value) {
     // the end time follows the start: one hour later, unless you set a different end yourself
@@ -1391,6 +1400,49 @@ document.addEventListener("click", e => {
   const it = e.target.closest("#tpsheet .tp-item"); if (!it) return;
   const c = it.closest(".tp-col"); c.scrollTo({ top: [...c.querySelectorAll(".tp-item")].indexOf(it) * TP_ROW, behavior: "smooth" });
 });
+// Suggestions while typing a title: earlier entries that start with (or contain) the typed text, most used first.
+let suggList = [];
+function buildSuggestions(text) {
+  const q = text.trim().toLowerCase(); if (!q) return [];
+  const groups = {};
+  all().forEach(i => {
+    if (!i.title || (editing && i.id === editing.id)) return;
+    const k = i.title.trim().toLowerCase();
+    const g = groups[k] || (groups[k] = { n: 0, last: null });
+    g.n++;
+    const stamp = (i.created || "") + (i.date || "");
+    if (!g.last || stamp > g.lastStamp) { g.last = i; g.lastStamp = stamp; }
+  });
+  return Object.entries(groups)
+    .filter(([k]) => k !== q && (k.startsWith(q) || k.split(/\s+/).some(w => w.startsWith(q))))
+    .sort((a, b) => (b[0].startsWith(q) - a[0].startsWith(q)) || (b[1].n - a[1].n) || a[0].localeCompare(b[0]))
+    .slice(0, 5).map(([, g]) => ({ ...g.last, count: g.n }));
+}
+function renderSuggestions() {
+  const inp = document.getElementById("f-title"), box = document.getElementById("f-sugg"); if (!inp || !box) return;
+  suggList = buildSuggestions(inp.value);
+  if (!suggList.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.innerHTML = suggList.map((t, i) => {
+    const bits = [KIND_LABEL[t.kind], CAT[t.cat]?.label, t.subject, timeRange(t)].filter(Boolean).join(" · ");
+    return `<button type="button" class="sugg-item cat-${esc(t.cat)}" data-act="sugg-pick" data-i="${i}" role="option">
+      <span class="sugg-t">${esc(t.title)}</span><span class="sugg-m">${esc(bits)}${t.count > 1 ? ` · ${t.count}×` : ""}</span></button>`;
+  }).join("");
+  box.hidden = false;
+}
+function applySuggestion(i) {
+  const t = suggList[i], f = document.getElementById("item-form"); if (!t || !f) return;
+  f.elements.title.value = t.title;
+  const kindR = [...f.querySelectorAll('input[name="kind"]')].find(r => r.value === t.kind); if (kindR) { kindR.checked = true; syncKind(); }
+  const catR = [...f.querySelectorAll('input[name="cat"]')].find(r => r.value === t.cat); if (catR) catR.checked = true;
+  if (f.elements.subject) f.elements.subject.value = t.subject || "";
+  const st = document.getElementById("f-start"), en = document.getElementById("f-end");
+  if (st) setTP(st, t.start || ""); if (en && t.kind !== "deadline") setTP(en, t.end || "");
+  if (t.deadlineId && f.elements.deadlineId && [...f.elements.deadlineId.options].some(o => o.value === t.deadlineId)) f.elements.deadlineId.value = t.deadlineId;
+  const box = document.getElementById("f-sugg"); box.hidden = true; box.innerHTML = "";
+  toast("Ingevuld zoals de vorige keer");
+}
+document.addEventListener("input", e => { if (e.target.id === "f-title") renderSuggestions(); });
+document.addEventListener("focusout", e => { if (e.target.id === "f-title") setTimeout(() => { const b = document.getElementById("f-sugg"); if (b && !b.contains(document.activeElement)) b.hidden = true; }, 200); });
 function syncKind() {
   const f = document.getElementById("item-form"); if (!f) return;
   const kind = f.elements.kind.value;
@@ -1488,6 +1540,7 @@ document.addEventListener("click", e => {
     toast(`Ingepland voor ${a.dataset.when === "0" ? "vandaag" : "morgen"}`);
   }
   else if (act === "close") closeModal();
+  else if (act === "sugg-pick") applySuggestion(Number(a.dataset.i));
   else if (act === "tp-open") { if (!a.disabled) openTP(a.closest(".tpick")); }
   else if (act === "tp-ok") {
     if (tpTarget) {
@@ -1544,6 +1597,7 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.toggle) { if (t.checked) confetti(t); toggle(t.dataset.toggle); }
   else if (t.id === "week-tasks") { state.weekTasks = t.checked; try { localStorage.setItem("agenda-weektasks", t.checked ? "1" : "0"); } catch (err) {} render(); }
   else if (t.name === "kind" && t.closest("#item-form")) syncKind();
+  else if (t.classList && t.classList.contains("tp-native")) { const prev = t.dataset.prev; t.dataset.prev = t.value; tpChanged(t, prev); }
   else if (t.closest && t.closest("form[data-plan]") && (t.name === "pick" || t.name === "date")) {
     const pf = t.closest("form[data-plan]");
     const d = t.value; if (!d) return;
@@ -1552,7 +1606,7 @@ document.addEventListener("change", e => {
     pf.querySelector("[data-busy]").innerHTML = busyList(d, pf.dataset.id);
     if (!state.items[pf.dataset.id]?.start) setTP(pf.elements.start, nextSlot(d, Number(pf.elements.dur.value), pf.dataset.id));
   }
-  else if (t.name === "notime" && t.closest("form[data-plan]")) { const pf = t.closest("form[data-plan]"); pf.querySelectorAll(".tp-field").forEach(x => { x.disabled = t.checked; }); pf.elements.dur.disabled = t.checked; }
+  else if (t.name === "notime" && t.closest("form[data-plan]")) { const pf = t.closest("form[data-plan]"); pf.querySelectorAll(".tp-native").forEach(x => { x.disabled = t.checked; }); pf.elements.dur.disabled = t.checked; }
 });
 document.addEventListener("submit", e => {
   const f = e.target;
