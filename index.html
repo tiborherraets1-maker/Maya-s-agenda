@@ -631,6 +631,12 @@ body.modal-open { overflow: hidden; }
 .sugg-item:hover, .sugg-item:focus-visible { background: var(--surface-2); }
 .sugg-t { font-weight: 700; color: var(--ink); }
 .sugg-m { font-size: 12.5px; color: var(--muted); }
+
+/* Day timeline: more room per hour; quarter/half-hour items on one line (time, then name) */
+:root { --hour: 72px; }
+.timeline .block.short { flex-direction: row !important; align-items: center !important; gap: 8px; padding: 0 12px 0 16px !important; }
+.timeline .block.short .t { order: 0 !important; flex: none; font-size: 11px; }
+.timeline .block.short .n { order: 1 !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
 </style>
 
 </head>
@@ -1005,8 +1011,9 @@ function viewDay() {
   // layout timed blocks in lanes
   const blocks = timed.map(it => {
     let s = t2m(it.start), e = t2m(it.end);
-    if (e == null || e <= s) e = s + (it.kind === "event" ? 60 : it.kind === "deadline" ? 30 : 45);
-    s = Math.max(s, DAY_START * 60); e = Math.min(Math.max(e, s + 50), DAY_END * 60); // at least 50 min tall, so time and name both fit and short items never hide under each other
+    if (e == null || e <= s) e = s + (it.kind === "event" ? 60 : 30);
+    // real times: items only sit side by side when their times really overlap
+    s = Math.max(s, DAY_START * 60); e = Math.min(Math.max(e, s + 15), DAY_END * 60);
     return { it, s, e };
   }).sort((a, b) => a.s - b.s || b.e - a.e);
   let cluster = [], clusterEnd = -1;
@@ -1017,14 +1024,14 @@ function viewDay() {
   let tl = "";
   for (let h = DAY_START; h < DAY_END; h++) tl += `<div class="hour"><span>${pad(h)}:00</span></div>`;
   blocks.forEach(b => {
-    const top = (b.s - DAY_START * 60) / 60 * H, height = Math.max((b.e - b.s) / 60 * H - 2, 20);
+    const top = (b.s - DAY_START * 60) / 60 * H, height = Math.max((b.e - b.s) / 60 * H - 2, 17);
     const w = 100 / b.lanes;
     // short blocks (like deadlines) show name and time on one line, name first, so you see at a glance what it is
-    const short = height < 46;
+    const short = b.e - b.s <= 30; // a quarter or half hour: time and name on one line
     const inner = b.it.kind === "deadline"
       ? `<span class="t">${esc(b.it.start)} · deadline</span><span class="n">⚑ ${esc(b.it.title)}</span>`
       : `<span class="t">${esc(timeRange(b.it))}</span><span class="n">${esc(b.it.title)}</span>`;
-    tl += `<button class="block ${b.it.kind}${short || b.it.kind === "deadline" ? " short" : ""} cat-${esc(b.it.cat)}${b.it.done ? " done" : ""}" style="top:${top}px;height:${Math.max(height, 42)}px;left:calc(${b.lane * w}% + 4px);width:calc(${w}% - 8px)" data-act="open" data-id="${esc(b.it.id)}" title="${esc(b.it.title + " · " + timeRange(b.it))}">${inner}</button>`;
+    tl += `<button class="block ${b.it.kind}${short || b.it.kind === "deadline" ? " short" : ""} cat-${esc(b.it.cat)}${b.it.done ? " done" : ""}" style="top:${top}px;height:${height}px;left:calc(${b.lane * w}% + 4px);width:calc(${w}% - 8px)" data-act="open" data-id="${esc(b.it.id)}" title="${esc(b.it.title + " · " + timeRange(b.it))}">${inner}</button>`;
   });
   if (k === today) {
     const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
