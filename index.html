@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agenda">
@@ -535,6 +535,87 @@ header .btn.primary { background: var(--accent); border-color: var(--accent); co
 
 .brand[data-act="home"] { cursor: pointer; -webkit-user-select: none; user-select: none; }
 .brand[data-act="home"]:active { opacity: .7; }
+
+/* Pop-up windows: only scroll up and down, never sideways */
+.overlay { overflow-x: hidden !important; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.overlay > .modal { width: 100%; max-width: min(540px, 100%); overflow-x: hidden; touch-action: pan-y; box-sizing: border-box; }
+.overlay .modal * { max-width: 100%; }
+.overlay .modal input, .overlay .modal select, .overlay .modal textarea { min-width: 0; }
+body.modal-open { overflow: hidden; }
+/* Day picker */
+.calbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.calmodal { max-width: min(400px, 100%) !important; }
+.cal-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cal-h h2 { margin: 0 !important; font-size: 20px; }
+.cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.cal-g > span { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; padding: 4px 0; }
+.cal-d { position: relative; border: 0; background: var(--surface-2); border-radius: 10px; aspect-ratio: 1; font-weight: 700; font-size: 15px; color: var(--ink); display: grid; place-items: center; padding: 0; }
+.cal-d.out { background: transparent; color: var(--muted); opacity: .6; }
+.cal-d.today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.cal-d.sel { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.cal-d i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; opacity: .6; }
+
+.overlay > .modal { position: relative; }
+.kinds label, .cats label, .swatches label, .daypick label { position: relative; overflow: hidden; }
+.kinds input, .cats input, .swatches input[type=radio], .daypick input { left: 0; top: 0; width: 1px; height: 1px; }
+.overlay { overflow-x: clip !important; }
+
+/* Short blocks and deadlines: name first on one line, time behind it */
+.timeline .block.short { flex-direction: row; align-items: center; gap: 8px; padding-top: 0; padding-bottom: 0; }
+.timeline .block.short .n { order: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+.timeline .block.short .t { order: 2; flex: none; font-size: 11px; }
+.timeline .block.deadline .n { color: color-mix(in srgb, var(--c) 75%, var(--ink)); }
+
+.timeline .block.short { padding-left: 12px !important; padding-right: 10px !important; }
+
+/* Deadlines: tasks folded in, tap to unfold */
+.subtoggle { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; border: 0; background: var(--surface-2); border-radius: 10px; padding: 8px 10px; text-align: left; font-weight: 700; font-size: 13.5px; color: var(--ink); margin-bottom: 4px; }
+.subtoggle .chev { color: var(--accent); width: 12px; }
+.subtoggle .progress { font-size: 12px; }
+.subtoggle[aria-expanded="true"] { border-radius: 10px 10px 4px 4px; }
+
+.subtoggle { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; }
+.subtoggle .progress { grid-column: 1 / -1; }
+.subtoggle .progress > span:first-child { white-space: nowrap; }
+
+/* Time picker: hour, then minutes */
+.tpick { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tpick select { flex: 1 1 0; min-width: 0 !important; width: auto !important; text-align: center; }
+.tpick .tp-sep { font-weight: 800; color: var(--muted); }
+.tpick select:disabled { opacity: .45; }
+.plan .tpick { display: inline-flex; width: 170px; }
+
+/* Time wheels (hour + quarter) */
+.tpick { display: block; }
+.tp-field { width: 100%; min-height: 44px; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 9px 12px; text-align: left; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tp-field.empty { color: var(--muted); font-weight: 500; }
+.tp-field:disabled { opacity: .45; }
+.plan .tpick { display: inline-block; width: 130px; }
+.tp-sheet { position: fixed; inset: 0; z-index: 90; background: rgb(18 30 22 / .3); display: flex; align-items: flex-end; justify-content: center; }
+.tp-card { width: 100%; max-width: 420px; background: var(--surface); border-radius: 24px 24px 0 0; padding: 14px 18px calc(env(safe-area-inset-bottom, 0px) + 16px); box-shadow: 0 -10px 30px rgb(0 0 0 / .15); }
+@media (min-width: 761px) { .tp-sheet { align-items: center; } .tp-card { border-radius: 24px; } }
+.tp-wheels { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 220px; max-width: 260px; margin: 0 auto; }
+.tp-band { position: absolute; left: -40px; right: -40px; top: 88px; height: 44px; border-radius: 12px; background: var(--surface-2); pointer-events: none; }
+.tp-col { position: relative; height: 220px; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+.tp-col::-webkit-scrollbar { display: none; }
+.tp-spacer { height: 88px; }
+.tp-item { height: 44px; line-height: 44px; text-align: center; scroll-snap-align: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.tp-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.tp-reset { font-size: 16px; padding: 10px 18px; }
+.tp-ok { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 26px; font-weight: 800; margin-left: auto; }
+
+.tp-type { display: grid; gap: 4px; margin-top: 12px; max-width: 260px; margin-inline: auto; }
+.tp-type label { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+.tp-type input { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 9px 12px; font-size: 18px !important; text-align: center; font-variant-numeric: tabular-nums; min-height: 44px; }
+.tp-type input:focus { outline: none; border-color: var(--accent); }
+.tp-err { margin: 0; color: var(--danger); font-size: 13px; font-weight: 700; text-align: center; }
+
+/* Timeline blocks: time on top, name below, with room at the sides */
+.timeline .block, .timeline .block.short { flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; gap: 1px; padding: 5px 12px 5px 16px !important; }
+.timeline .block .t, .timeline .block.short .t { order: 0; font-size: 11.5px; line-height: 1.25; }
+.timeline .block .n, .timeline .block.short .n { order: 1; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timeline .block:not(.short) .n { white-space: normal; }
 </style>
 
 </head>
@@ -848,7 +929,7 @@ function quickAdd(date, label, withSubject) {
 /* ---------- views ---------- */
 function navbar(title, sub, withNav = true) {
   return `<div class="navbar">
-    ${withNav ? `<div class="navbtns"><button class="btn" data-act="prev" aria-label="Vorige">‹</button><button class="btn" data-act="today">Vandaag</button><button class="btn" data-act="next" aria-label="Volgende">›</button></div>` : ""}
+    ${withNav ? `<div class="navbtns"><button class="btn" data-act="prev" aria-label="Vorige">‹</button><button class="btn" data-act="today">Vandaag</button><button class="btn" data-act="next" aria-label="Volgende">›</button>${state.view === "dag" ? `<button class="btn calbtn" data-act="cal" aria-label="Kies een dag in de kalender" title="Kies een dag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>` : ""}</div>` : ""}
     <div style="min-width:0"><h1>${title}</h1>${sub ? `<div class="sub">${sub}</div>` : ""}</div></div>`;
 }
 
@@ -910,7 +991,7 @@ function viewDay() {
   const blocks = timed.map(it => {
     let s = t2m(it.start), e = t2m(it.end);
     if (e == null || e <= s) e = s + (it.kind === "event" ? 60 : it.kind === "deadline" ? 30 : 45);
-    s = Math.max(s, DAY_START * 60); e = Math.min(Math.max(e, s + 20), DAY_END * 60);
+    s = Math.max(s, DAY_START * 60); e = Math.min(Math.max(e, s + 50), DAY_END * 60); // at least 50 min tall, so time and name both fit and short items never hide under each other
     return { it, s, e };
   }).sort((a, b) => a.s - b.s || b.e - a.e);
   let cluster = [], clusterEnd = -1;
@@ -923,7 +1004,12 @@ function viewDay() {
   blocks.forEach(b => {
     const top = (b.s - DAY_START * 60) / 60 * H, height = Math.max((b.e - b.s) / 60 * H - 2, 20);
     const w = 100 / b.lanes;
-    tl += `<button class="block ${b.it.kind} cat-${esc(b.it.cat)}${b.it.done ? " done" : ""}" style="top:${top}px;height:${height}px;left:calc(${b.lane * w}% + 4px);width:calc(${w}% - 8px)" data-act="open" data-id="${esc(b.it.id)}"><span class="t">${esc(timeRange(b.it))}${b.it.kind === "deadline" ? " · deadline" : ""}</span><span class="n">${esc(b.it.title)}</span></button>`;
+    // short blocks (like deadlines) show name and time on one line, name first, so you see at a glance what it is
+    const short = height < 46;
+    const inner = b.it.kind === "deadline"
+      ? `<span class="t">${esc(b.it.start)} · deadline</span><span class="n">⚑ ${esc(b.it.title)}</span>`
+      : `<span class="t">${esc(timeRange(b.it))}</span><span class="n">${esc(b.it.title)}</span>`;
+    tl += `<button class="block ${b.it.kind}${short || b.it.kind === "deadline" ? " short" : ""} cat-${esc(b.it.cat)}${b.it.done ? " done" : ""}" style="top:${top}px;height:${Math.max(height, 42)}px;left:calc(${b.lane * w}% + 4px);width:calc(${w}% - 8px)" data-act="open" data-id="${esc(b.it.id)}" title="${esc(b.it.title + " · " + timeRange(b.it))}">${inner}</button>`;
   });
   if (k === today) {
     const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
@@ -977,6 +1063,7 @@ function viewTodos() {
   return html + `</div>`;
 }
 
+const openDl = new Set();
 function viewDeadlines() {
   const all = deadlines();
   const open = all.filter(d => !d.done).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b));
@@ -991,7 +1078,11 @@ function viewDeadlines() {
         <div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><h3>${esc(d.title)}</h3>${exTag(d)} ${dlLeft(d)}</div>
         <div class="meta"><span class="tag cat-${esc(d.cat)}">${esc(d.subject || CAT[d.cat]?.label || "")}</span>${d.start ? `<span class="mono">${esc(d.start)}</span>` : ""}</div>
         ${d.notes ? `<p style="margin:6px 0 0;font-size:14px;overflow-wrap:anywhere">${esc(d.notes)}</p>` : ""}
-        ${subs.length ? `<div class="subtasks">${progress(subs)}${subs.map(t => taskRow(t, { showDate: true, hideDeadline: true, showCat: false })).join("")}</div>` : ""}
+        ${subs.length ? `<div class="subtasks">
+          <button type="button" class="subtoggle" data-act="dl-toggle" data-id="${esc(d.id)}" aria-expanded="${openDl.has(d.id)}">
+            <span class="chev" aria-hidden="true">${openDl.has(d.id) ? "▾" : "▸"}</span>
+            <span>${subs.length} ${subs.length === 1 ? "taak" : "taken"}</span>${progress(subs)}</button>
+          ${openDl.has(d.id) ? subs.map(t => taskRow(t, { showDate: true, hideDeadline: true, showCat: false })).join("") : ""}</div>` : ""}
       </div>
       <div class="task-actions">
         <button class="btn small" data-act="new" data-kind="task" data-deadline="${esc(d.id)}" ${state.readOnly ? "disabled" : ""}>+ Deeltaak</button>
@@ -1054,7 +1145,7 @@ function planForm(t) {
     <div class="row"><span class="lbl">Meerdere dagen? (optioneel)</span>
       <span class="muted" style="font-size:13px">tot en met</span><input type="date" name="endDate" value="${esc(t.endDate || "")}" aria-label="Tot en met"></div>
     <div class="row"><span class="lbl">Tijd</span>
-      <input type="time" name="start" value="${esc(t.start || nextSlot(date, dur, t.id))}" aria-label="Begintijd">
+      ${timePicker("start", t.start || nextSlot(date, dur, t.id), false, "")}
       <select name="dur" aria-label="Duur">${durs.map(m => `<option value="${m}" ${m === dur ? "selected" : ""}>${fmtDur(m)}</option>`).join("")}</select>
       <label class="switch"><input type="checkbox" name="notime"> zonder tijd</label></div>
     <div class="busy" data-busy>${busyList(date, t.id)}</div>
@@ -1159,8 +1250,8 @@ function openModal(item) {
       <div class="field"><label for="f-date">Datum</label><input id="f-date" type="date" name="date" value="${esc(item.date)}"></div>
       <div class="field" data-for="task event"><label for="f-enddate">Tot en met <span style="text-transform:none;letter-spacing:0;font-weight:600">(meerdere dagen)</span></label><input id="f-enddate" type="date" name="endDate" value="${esc(item.endDate || "")}"></div>
       <div class="field" data-for="task event"><label for="f-subject">Vak / project</label><input id="f-subject" name="subject" value="${esc(item.subject || "")}" list="dl-subjects" autocomplete="off"></div>
-      <div class="field"><label for="f-start" data-lbl-start>Begintijd</label><input id="f-start" type="time" name="start" value="${esc(item.start)}"></div>
-      <div class="field" data-for="task event"><label for="f-end">Eindtijd</label><input id="f-end" type="time" name="end" value="${esc(item.end)}"></div>
+      <div class="field"><label for="f-start-h" data-lbl-start>Begintijd</label>${timePicker("start", item.start, true, "f-start")}</div>
+      <div class="field" data-for="task event"><label for="f-end-h">Eindtijd</label>${timePicker("end", item.end, true, "f-end")}</div>
       <div class="field full" data-for="task"><label for="f-dl">Hoort bij deadline</label><select id="f-dl" name="deadlineId"><option value="">Geen</option>${dls.map(d => `<option value="${esc(d.id)}" ${d.id === item.deadlineId ? "selected" : ""}>${esc(d.title)} · ${esc(fmtShort(d.date))}</option>`).join("")}</select></div>
       <div class="field full"><label for="f-notes">Notities</label><textarea id="f-notes" name="notes">${esc(item.notes || "")}</textarea></div>
       ${isNew ? `<div class="field" data-for="event task"><label for="f-repeat">Wekelijks herhalen</label><select id="f-repeat" name="repeat"><option value="0">Niet herhalen</option>${[2,4,6,8,10,12,16,20].map(n => `<option value="${n - 1}">${n} weken</option>`).join("")}</select></div>` : ""}
@@ -1174,6 +1265,7 @@ function openModal(item) {
       ${!isNew ? `<button class="btn danger ghost" type="button" data-act="delete" ${state.readOnly ? "disabled" : ""}>Verwijderen</button>` : ""}
     </div></form>`;
   ov.hidden = false;
+  document.body.classList.add("modal-open");
   syncKind();
   setTimeout(() => document.getElementById("f-title").focus(), 0);
 }
@@ -1204,6 +1296,101 @@ function openCats() {
     <div class="modal-foot"><button class="btn" type="button" data-act="close">Klaar</button></div></div>`;
   ov.hidden = false;
 }
+let calMonth = null;
+function openCalendar(month) {
+  editing = null;
+  const c = parse(state.cursor);
+  calMonth = month || key(new Date(c.getFullYear(), c.getMonth(), 1));
+  const m = parse(calMonth), start = weekStart(calMonth), today = todayKey();
+  let cells = "";
+  for (let i = 0; i < 42; i++) {
+    const k = addDays(start, i), d = parse(k);
+    if (i === 35 && d.getMonth() !== m.getMonth()) break;
+    const has = onDay(k, ["event", "deadline", "task"]).length;
+    cells += `<button type="button" class="cal-d${d.getMonth() !== m.getMonth() ? " out" : ""}${k === today ? " today" : ""}${k === state.cursor ? " sel" : ""}" data-act="cal-pick" data-date="${k}" aria-label="${esc(fmtLong(k))}">${d.getDate()}${has ? "<i></i>" : ""}</button>`;
+  }
+  const ov = document.getElementById("overlay");
+  ov.innerHTML = `<div class="modal calmodal" role="dialog" aria-modal="true" aria-label="Kies een dag">
+    <div class="cal-h"><button type="button" class="btn small" data-act="cal-month" data-dir="-1" aria-label="Vorige maand">‹</button>
+      <h2>${MONTHS[m.getMonth()]} ${m.getFullYear()}</h2>
+      <button type="button" class="btn small" data-act="cal-month" data-dir="1" aria-label="Volgende maand">›</button></div>
+    <div class="cal-g">${DOW.map(d => `<span>${d}</span>`).join("")}${cells}</div>
+    <div class="modal-foot"><button type="button" class="btn" data-act="cal-pick" data-date="${today}">Vandaag</button><span class="spacer"></span><button type="button" class="btn ghost" data-act="close">Sluiten</button></div></div>`;
+  ov.hidden = false;
+  document.body.classList.add("modal-open");
+}
+// Time choices per quarter of an hour; keeps an older off-quarter time selectable.
+function timeOptions(sel, emptyLabel) {
+  const list = [];
+  for (let m = 0; m < 24 * 60; m += 15) list.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+  if (sel && !list.includes(sel)) { list.push(sel); list.sort(); }
+  return (emptyLabel !== "" ? `<option value="">${esc(emptyLabel)}</option>` : "") +
+    list.map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${t}</option>`).join("");
+}
+// Time picker: a field that opens two wheels (hour, then minutes per quarter), like the iPhone's own wheels.
+function timePicker(name, val, allowEmpty, id) {
+  return `<span class="tpick" data-tp="${name}" data-empty="${allowEmpty ? 1 : 0}">
+    <button type="button" class="tp-field${val ? "" : " empty"}" ${id ? `id="${id}-h" ` : ""}data-act="tp-open" aria-label="${name === "end" ? "Eindtijd" : "Begintijd"} kiezen">${val || (allowEmpty ? "Geen tijd" : "--:--")}</button>
+    <input type="hidden" name="${name}"${id ? ` id="${id}"` : ""} value="${esc(val || "")}"></span>`;
+}
+function setTP(hidden, val) {
+  hidden.value = val || "";
+  const btn = hidden.closest(".tpick").querySelector(".tp-field");
+  btn.textContent = val || (hidden.closest(".tpick").dataset.empty === "1" ? "Geen tijd" : "--:--");
+  btn.classList.toggle("empty", !val);
+}
+function tpChanged(hidden, prev) {
+  if (hidden.id === "f-start" && hidden.value) {
+    // the end time follows the start: one hour later, unless you set a different end yourself
+    const endH = document.getElementById("f-end"), s0 = t2m(hidden.value), wasAuto = prev && endH && t2m(endH.value) === t2m(prev) + 60;
+    if (endH && (!endH.value || t2m(endH.value) <= s0 || wasAuto)) { const e = Math.min(s0 + 60, 23 * 60 + 45); setTP(endH, `${pad(Math.floor(e / 60))}:${pad(e % 60)}`); }
+  }
+}
+const TP_ROW = 44;
+let tpTarget = null;
+function openTP(box) {
+  tpTarget = box.querySelector("input[type=hidden]");
+  let sheet = document.getElementById("tpsheet");
+  if (!sheet) {
+    sheet = document.createElement("div"); sheet.id = "tpsheet"; sheet.className = "tp-sheet"; sheet.hidden = true;
+    const col = (kind, vals) => `<div class="tp-col" data-col="${kind}"><div class="tp-spacer"></div>${vals.map(v => `<div class="tp-item" data-v="${v}">${v}</div>`).join("")}<div class="tp-spacer"></div></div>`;
+    sheet.innerHTML = `<div class="tp-card" role="dialog" aria-modal="true" aria-label="Tijd kiezen">
+      <div class="tp-wheels"><div class="tp-band"></div>${col("h", Array.from({ length: 24 }, (_, i) => pad(i)))}${col("m", ["00", "15", "30", "45"])}</div>
+      <div class="tp-type"><label for="tp-text">Of typ een tijd</label><input id="tp-text" type="text" inputmode="decimal" placeholder="bijv. 13:10" autocomplete="off" maxlength="5">
+        <p class="tp-err" id="tp-err" hidden>Typ een tijd tussen 00:00 en 23:59, bijvoorbeeld 13:10 of 1310.</p></div>
+      <div class="tp-actions"><button type="button" class="btn tp-reset" data-act="tp-reset">Herstel</button><button type="button" class="tp-ok" data-act="tp-ok" aria-label="Kiezen">✓</button></div></div>`;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", e => { if (e.target === sheet) closeTP(); });
+    sheet.querySelector("#tp-text").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sheet.querySelector(".tp-ok").click(); } });
+  }
+  const val = tpTarget.value || (tpTarget.closest("form[data-plan]") ? "09:00" : nextSlot(document.getElementById("f-date")?.value || state.cursor));
+  let [h, m] = val.split(":"); m = pad(Math.round(Number(m) / 15) * 15 % 60);
+  sheet.querySelector(".tp-reset").hidden = tpTarget.closest(".tpick").dataset.empty !== "1";
+  sheet.querySelector("#tp-text").value = ""; sheet.querySelector("#tp-err").hidden = true;
+  sheet.hidden = false;
+  requestAnimationFrame(() => {
+    sheet.querySelector('[data-col="h"]').scrollTop = Number(h) * TP_ROW;
+    sheet.querySelector('[data-col="m"]').scrollTop = ["00", "15", "30", "45"].indexOf(m) * TP_ROW;
+  });
+}
+// Reads a typed time: 13:10, 13.10, 1310, 9:05, 905 or just 9 (= 09:00). Returns "" when it is not a valid time.
+function parseTyped(txt) {
+  const t = String(txt || "").trim().replace(/[.,h ]/g, ":");
+  let m = t.match(/^(\d{1,2}):(\d{1,2})$/) || t.match(/^(\d{1,2})(\d{2})$/) || t.match(/^(\d{1,2})$/);
+  if (!m) return "";
+  const h = Number(m[1]), mi = Number(m[2] || 0);
+  if (h > 23 || mi > 59 || (m[2] && m[2].length === 1 && t.includes(":") && false)) return "";
+  return `${pad(h)}:${pad(mi)}`;
+}
+function closeTP() { const s = document.getElementById("tpsheet"); if (s) s.hidden = true; tpTarget = null; }
+function readCol(kind) {
+  const c = document.querySelector(`#tpsheet [data-col="${kind}"]`), items = c.querySelectorAll(".tp-item");
+  return items[Math.max(0, Math.min(items.length - 1, Math.round(c.scrollTop / TP_ROW)))].dataset.v;
+}
+document.addEventListener("click", e => {
+  const it = e.target.closest("#tpsheet .tp-item"); if (!it) return;
+  const c = it.closest(".tp-col"); c.scrollTo({ top: [...c.querySelectorAll(".tp-item")].indexOf(it) * TP_ROW, behavior: "smooth" });
+});
 function syncKind() {
   const f = document.getElementById("item-form"); if (!f) return;
   const kind = f.elements.kind.value;
@@ -1216,7 +1403,15 @@ function syncKind() {
     task: "Taken zie je alleen in de dag- en to-do-weergave. Zonder datum komen ze bij ‘Nog in te plannen’. Vul ‘tot en met’ in als je er meerdere dagen aan werkt.",
   }[kind];
 }
-function closeModal() { document.getElementById("overlay").hidden = true; document.getElementById("overlay").innerHTML = ""; editing = null; }
+function closeModal() { closeTP(); document.body.classList.remove("modal-open"); document.getElementById("overlay").hidden = true; document.getElementById("overlay").innerHTML = ""; editing = null; }
+// The date you are looking at: the open day, or today when it is in the shown week/month, else the first day shown.
+function currentDate() {
+  const v = state.view, t = todayKey(), c = state.cursor;
+  if (v === "dag") return c;
+  if (v === "week" || v === "todos") { const ws = weekStart(c); return t >= ws && t <= addDays(ws, 6) ? t : ws; }
+  if (v === "maand") { const d = parse(c); return d.getMonth() === parse(t).getMonth() && d.getFullYear() === parse(t).getFullYear() ? t : key(new Date(d.getFullYear(), d.getMonth(), 1)); }
+  return t;
+}
 function blank(kind, date) {
   return { id: uid(), kind: kind || "task", title: "", cat: defaultCat(kind === "event" ? "werk" : "school"), date: date ?? (kind === "task" ? "" : state.cursor), start: "", end: "", subject: "", notes: "", deadlineId: "", done: false, doneAt: null, created: new Date().toISOString() };
 }
@@ -1229,9 +1424,9 @@ function toggle(id) {
   if (n.done) toast(`Afgevinkt: ${n.title}`);
 }
 function setView(v) { state.view = v; if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v); render(); window.scrollTo(0, 0); }
-function step(dir) {
+function step(dir, days) {
   const v = state.view;
-  if (v === "dag") state.cursor = addDays(state.cursor, dir);
+  if (v === "dag") state.cursor = addDays(state.cursor, dir * (days || 1));
   else if (v === "week" || v === "todos") state.cursor = addDays(state.cursor, 7 * dir);
   else if (v === "maand") { const d = parse(state.cursor); state.cursor = key(new Date(d.getFullYear(), d.getMonth() + dir, 1)); }
   render();
@@ -1275,9 +1470,10 @@ document.addEventListener("click", e => {
   else if (act === "goto") { state.cursor = a.dataset.date; setView("dag"); }
   else if (act === "open") { const it = state.items[a.dataset.id]; if (it) openModal({ ...it }); }
   else if (act === "new") {
-    const it = blank(a.dataset.kind || (a.dataset.deadline ? "task" : (state.view === "dag" ? "task" : "event")), a.dataset.date);
+    const it = blank(a.dataset.kind || (a.dataset.deadline ? "task" : "event"), a.dataset.date);
     if (a.dataset.deadline) { const dl = state.items[a.dataset.deadline]; it.deadlineId = dl.id; it.cat = dl.cat; it.subject = dl.subject || ""; it.date = ""; }
     if (a.dataset.date) it.date = a.dataset.date;
+    else if (!a.dataset.deadline) it.date = currentDate();
     openModal(it);
   }
   else if (act === "toggle") toggle(a.dataset.id);
@@ -1292,6 +1488,21 @@ document.addEventListener("click", e => {
     toast(`Ingepland voor ${a.dataset.when === "0" ? "vandaag" : "morgen"}`);
   }
   else if (act === "close") closeModal();
+  else if (act === "tp-open") { if (!a.disabled) openTP(a.closest(".tpick")); }
+  else if (act === "tp-ok") {
+    if (tpTarget) {
+      const typed = document.getElementById("tp-text").value.trim();
+      let val = `${readCol("h")}:${readCol("m")}`;
+      if (typed) { val = parseTyped(typed); if (!val) { document.getElementById("tp-err").hidden = false; document.getElementById("tp-text").focus(); return; } }
+      const prev = tpTarget.value; setTP(tpTarget, val); tpChanged(tpTarget, prev);
+    }
+    closeTP();
+  }
+  else if (act === "tp-reset") { if (tpTarget) setTP(tpTarget, ""); closeTP(); }
+  else if (act === "dl-toggle") { const id = a.dataset.id; if (openDl.has(id)) openDl.delete(id); else openDl.add(id); render(); }
+  else if (act === "cal") openCalendar();
+  else if (act === "cal-month") { const m = parse(calMonth); openCalendar(key(new Date(m.getFullYear(), m.getMonth() + Number(a.dataset.dir), 1))); }
+  else if (act === "cal-pick") { closeModal(); state.cursor = a.dataset.date; setView("dag"); }
   else if (act === "cats") openCats();
   else if (act === "cat-inline") { const n = document.getElementById("newcat"); n.hidden = !n.hidden; if (!n.hidden) document.getElementById("f-newcat").focus(); }
   else if (act === "cat-inline-add") {
@@ -1333,24 +1544,15 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.toggle) { if (t.checked) confetti(t); toggle(t.dataset.toggle); }
   else if (t.id === "week-tasks") { state.weekTasks = t.checked; try { localStorage.setItem("agenda-weektasks", t.checked ? "1" : "0"); } catch (err) {} render(); }
   else if (t.name === "kind" && t.closest("#item-form")) syncKind();
-  else if (t.dataset && t.dataset.catcolor && !state.readOnly) {
-    if (!okColor(t.value)) return;
-    setCats(CATS.map(c => c.id === t.dataset.catcolor ? { ...c, color: t.value } : c)); saveCats(); render();
-  }
-  else if (t.dataset && t.dataset.catname && !state.readOnly) {
-    const v = t.value.trim(); if (!v) { t.value = CAT[t.dataset.catname].label; return; }
-    setCats(CATS.map(c => c.id === t.dataset.catname ? { ...c, label: v.slice(0, 40) } : c)); saveCats(); render();
-  }
-  else if (t.name === "custom" && t.closest("form[data-catadd]")) { t.closest("form").querySelectorAll("input[name=color]").forEach(r => r.checked = false); }
   else if (t.closest && t.closest("form[data-plan]") && (t.name === "pick" || t.name === "date")) {
     const pf = t.closest("form[data-plan]");
     const d = t.value; if (!d) return;
     if (t.name === "pick") pf.elements.date.value = d;
     else [...pf.querySelectorAll("input[name=pick]")].forEach(r => { r.checked = r.value === d; });
     pf.querySelector("[data-busy]").innerHTML = busyList(d, pf.dataset.id);
-    if (!state.items[pf.dataset.id]?.start) pf.elements.start.value = nextSlot(d, Number(pf.elements.dur.value), pf.dataset.id);
+    if (!state.items[pf.dataset.id]?.start) setTP(pf.elements.start, nextSlot(d, Number(pf.elements.dur.value), pf.dataset.id));
   }
-  else if (t.name === "notime" && t.closest("form[data-plan]")) { const pf = t.closest("form[data-plan]"); pf.elements.start.disabled = t.checked; pf.elements.dur.disabled = t.checked; }
+  else if (t.name === "notime" && t.closest("form[data-plan]")) { const pf = t.closest("form[data-plan]"); pf.querySelectorAll(".tp-field").forEach(x => { x.disabled = t.checked; }); pf.elements.dur.disabled = t.checked; }
 });
 document.addEventListener("submit", e => {
   const f = e.target;
@@ -1408,6 +1610,7 @@ document.addEventListener("submit", e => {
       endDate: kind !== "deadline" && fd.get("endDate") && fd.get("endDate") > (fd.get("date") || "") && fd.get("date") ? fd.get("endDate") : "",
       notes: String(fd.get("notes") || ""), deadlineId: kind === "task" ? (fd.get("deadlineId") || "") : "" };
     if (!it.title) return;
+    if (!it.date && it.start) it.date = state.view === "dag" ? state.cursor : todayKey();
     if (kind === "event") { it.done = false; it.doneAt = null; }
     else if (f.elements.done) { const d = f.elements.done.checked; if (d !== !!editing.done) { it.done = d; it.doneAt = d ? new Date().toISOString() : null; } }
     save(it);
@@ -1451,14 +1654,14 @@ document.addEventListener("dblclick", e => {
 const SWIPE_VIEWS = ["dag", "week", "maand", "todos"];
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 let animating = false;
-function slide(dir, fromX) {
+function slide(dir, fromX, days) {
   const m = document.getElementById("main"), w = m.offsetWidth || window.innerWidth;
-  if (reduceMotion() || animating) { step(dir); m.style.transform = ""; return; }
+  if (reduceMotion() || animating) { step(dir, days); m.style.transform = ""; return; }
   animating = true;
   m.style.transition = "transform .16s cubic-bezier(.4,0,1,1), opacity .16s";
   m.style.transform = `translateX(${-dir * w}px)`; m.style.opacity = ".2";
   setTimeout(() => {
-    step(dir);
+    step(dir, days);
     m.style.transition = "none";
     m.style.transform = `translateX(${dir * w * 0.6}px)`; m.style.opacity = ".2";
     void m.offsetWidth;
@@ -1469,12 +1672,14 @@ function slide(dir, fromX) {
 }
 (() => {
   const m = document.getElementById("main");
-  let sx = null, sy = 0, st = 0, dx = 0, lock = null;
-  m.addEventListener("touchstart", e => {
+  let sx = null, sy = 0, st = 0, dx = 0, lock = null, edge = false;
+  const area = document.querySelector(".page") || m;
+  area.addEventListener("touchstart", e => {
     if (animating || e.touches.length !== 1 || !SWIPE_VIEWS.includes(state.view) || e.target.closest("input, textarea, select, .plan")) { sx = null; return; }
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dx = 0; lock = null;
+    edge = state.view === "dag" && (sx < 30 || sx > window.innerWidth - 30);
   }, { passive: true });
-  m.addEventListener("touchmove", e => {
+  area.addEventListener("touchmove", e => {
     if (sx == null) return;
     const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
     if (!lock && (Math.abs(x) > 8 || Math.abs(y) > 8)) lock = Math.abs(x) > Math.abs(y) * 1.2 ? "x" : "y";
@@ -1487,11 +1692,11 @@ function slide(dir, fromX) {
     if (sx == null) return; sx = null;
     if (lock !== "x") return;
     const w = m.offsetWidth || window.innerWidth, v = Math.abs(dx) / Math.max(Date.now() - st, 1);
-    if (Math.abs(dx) > w * 0.22 || (v > 0.45 && Math.abs(dx) > 30)) slide(dx < 0 ? 1 : -1, dx);
+    if (Math.abs(dx) > w * 0.22 || (v > 0.45 && Math.abs(dx) > 30)) { slide(dx < 0 ? 1 : -1, dx, edge ? 7 : 1); if (edge) toast(dx < 0 ? "Een week vooruit" : "Een week terug"); }
     else { m.style.transition = "transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s"; m.style.transform = "translateX(0)"; m.style.opacity = "1"; setTimeout(() => { if (!animating) { m.style.transition = ""; m.style.transform = ""; m.style.opacity = ""; } }, 240); }
   };
-  m.addEventListener("touchend", end, { passive: true });
-  m.addEventListener("touchcancel", end, { passive: true });
+  area.addEventListener("touchend", end, { passive: true });
+  area.addEventListener("touchcancel", end, { passive: true });
 })();
 
 /* ---------- login ---------- */
