@@ -637,6 +637,28 @@ body.modal-open { overflow: hidden; }
 .timeline .block.short { flex-direction: row !important; align-items: center !important; gap: 8px; padding: 0 12px 0 16px !important; }
 .timeline .block.short .t { order: 0 !important; flex: none; font-size: 11px; }
 .timeline .block.short .n { order: 1 !important; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+
+/* Four kinds: two by two on phones */
+.kinds { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+@media (max-width: 560px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+/* Birthdays */
+.bd-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 16px; background: color-mix(in srgb, #E9A2C0 26%, var(--surface)); border: 1px solid color-mix(in srgb, #E9A2C0 55%, var(--line)); font-size: 15px; }
+.bd-cake { font-size: 26px; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) { .bd-cake { animation: bdwiggle 2.4s ease-in-out infinite; } @keyframes bdwiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } } }
+.mpill.bd { background: color-mix(in srgb, #E9A2C0 30%, var(--surface)); color: var(--ink); }
+.chip.birthday { background: color-mix(in srgb, #E9A2C0 30%, var(--surface)); }
+.chip.birthday::after { background: #D9779F; }
+
+/* Birthday banner in green, with a close cross */
+.bd-banner { background: color-mix(in srgb, var(--accent) 13%, var(--surface)) !important; border-color: color-mix(in srgb, var(--accent) 38%, var(--line)) !important; padding-right: 8px; }
+.bd-banner > span:nth-child(2) { flex: 1; min-width: 0; }
+.bd-close { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--accent); font-size: 24px; line-height: 1; display: grid; place-items: center; padding: 0; }
+.bd-close:hover, .bd-close:focus-visible { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+
+/* Birthday labels in green as well */
+.mpill.bd { background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; color: var(--ink) !important; }
+.chip.birthday { background: color-mix(in srgb, var(--accent) 14%, var(--surface)) !important; }
+.chip.birthday::after { background: var(--accent) !important; }
 </style>
 
 </head>
@@ -719,7 +741,7 @@ function setCats(list) {
 }
 const defaultCat = pref => CAT[pref] ? pref : (CATS[0] ? CATS[0].id : "overig");
 setCats(null);
-const KIND_LABEL = { event: "Activiteit", deadline: "Deadline", task: "Taak" };
+const KIND_LABEL = { event: "Activiteit", deadline: "Deadline", task: "Taak", birthday: "Verjaardag" };
 const DOW = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 const DOW_LONG = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
 const MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
@@ -766,8 +788,12 @@ const all = () => Object.values(state.items);
 const tasks = () => all().filter(i => i.kind === "task");
 const deadlines = () => all().filter(i => i.kind === "deadline");
 const byTime = (a, b) => (a.start || "").localeCompare(b.start || "") || (a.title || "").localeCompare(b.title || "");
-const spans = (i, k) => !!i.date && (i.date === k || (!!i.endDate && i.kind !== "deadline" && i.date < k && k <= i.endDate));
+const spans = (i, k) => !!i.date && (i.kind === "birthday" ? i.date.slice(5) === k.slice(5) || (i.date.slice(5) === "02-29" && k.slice(5) === "02-28" && !isLeap(k)) : i.date === k || (!!i.endDate && i.kind !== "deadline" && i.date < k && k <= i.endDate));
 const onDay = (k, kinds) => all().filter(i => kinds.includes(i.kind) && spans(i, k)).sort(byTime);
+const isLeap = k => { const y = Number(k.slice(0, 4)); return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; };
+// age someone turns on day k (only when a real birth year was given)
+const ageOn = (b, k) => { const by = Number(b.date.slice(0, 4)), y = Number(k.slice(0, 4)); return by > 1900 && by < y ? y - by : 0; };
+const birthdaysOn = k => all().filter(i => i.kind === "birthday" && spans(i, k));
 const rangeLabel = i => i.endDate && i.endDate > i.date ? `${fmtShort(i.date)} – ${fmtShort(i.endDate)}` : "";
 const subjects = () => [...new Set(tasks().map(t => t.subject).filter(Boolean))].sort();
 
@@ -905,7 +931,7 @@ function toast(msg) {
 const exTag = it => it.example ? ` <span class="ex">voorbeeld</span>` : "";
 function chip(it, opts = {}) {
   const t = it.kind === "deadline" ? (it.start || "") : (it.start || "");
-  return `<button class="chip ${it.kind} cat-${esc(it.cat)}${it.done ? " done" : ""}" data-act="open" data-id="${esc(it.id)}" title="${esc(KIND_LABEL[it.kind] + ": " + it.title)}">${t ? `<span class="t">${esc(t)}</span>` : ""}<span class="n">${esc(it.title)}</span></button>`;
+  return `<button class="chip ${it.kind} cat-${esc(it.cat)}${it.done ? " done" : ""}" data-act="open" data-id="${esc(it.id)}" title="${esc(KIND_LABEL[it.kind] + ": " + it.title)}">${t ? `<span class="t">${esc(t)}</span>` : ""}<span class="n">${it.kind === "birthday" ? "🎂 " : ""}${esc(it.title)}</span></button>`;
 }
 function dlLeft(d) {
   if (d.done) return `<span class="left">afgerond</span>`;
@@ -968,11 +994,12 @@ function viewMonth() {
     for (let i = 0; i < 7; i++) {
       const k = addDays(ws, i), d = parse(k);
       // one pill per category: deadlines first, then planned activities
-      const its = onDay(k, ["event", "deadline"]).sort((a, b) => (b.kind === "deadline") - (a.kind === "deadline") || byTime(a, b));
+      const rank = i => i.kind === "birthday" ? 2 : i.kind === "deadline" ? 1 : 0;
+      const its = onDay(k, ["event", "deadline", "birthday"]).sort((a, b) => rank(b) - rank(a) || byTime(a, b));
       const pills = its, shown = pills.slice(0, 4);
       html += `<div class="mcell${d.getMonth() !== c.getMonth() ? " out" : ""}${k === today ? " is-today" : ""}${i >= 5 ? " wkend" : ""}" data-act="goto" data-date="${k}" role="button" tabindex="0" aria-label="${esc(fmtLong(k) + (pills.length ? ": " + pills.map(p => (p.kind === "deadline" ? "deadline " : "") + p.title).join(", ") : ""))}">
         <span class="dnum">${d.getDate()}</span>
-        ${shown.map(it => `<span class="mpill cat-${esc(it.cat)}${it.kind === "deadline" ? " dl" : ""}">${it.kind === "deadline" ? "⚑ " : ""}${esc(it.title)}</span>`).join("")}
+        ${shown.map(it => `<span class="mpill cat-${esc(it.cat)}${it.kind === "deadline" ? " dl" : ""}${it.kind === "birthday" ? " bd" : ""}">${it.kind === "deadline" ? "⚑ " : it.kind === "birthday" ? "🎂 " : ""}${esc(it.title)}</span>`).join("")}
         ${pills.length > 4 ? `<span class="more">+${pills.length - 4}</span>` : ""}</div>`;
     }
   }
@@ -987,7 +1014,7 @@ function viewWeek() {
   html += `<div class="week">`;
   for (let i = 0; i < 7; i++) {
     const k = addDays(ws, i);
-    const its = onDay(k, state.weekTasks ? ["event", "deadline", "task"] : ["event", "deadline"]);
+    const its = onDay(k, state.weekTasks ? ["birthday", "event", "deadline", "task"] : ["birthday", "event", "deadline"]);
     const tk = onDay(k, ["task"]);
     const done = tk.filter(t => t.done).length;
     html += `<div class="wday wd${i}${k === today ? " is-today" : ""}">
@@ -1007,7 +1034,7 @@ function viewDay() {
   }).join("") + `</div>`;
 
   const timed = onDay(k, ["event", "deadline", "task"]).filter(i => i.start);
-  const allday = onDay(k, ["event", "deadline"]).filter(i => !i.start);
+  const allday = onDay(k, ["birthday", "event", "deadline"]).filter(i => !i.start);
   // layout timed blocks in lanes
   const blocks = timed.map(it => {
     let s = t2m(it.start), e = t2m(it.end);
@@ -1232,6 +1259,9 @@ function sidebar() {
 }
 
 /* ---------- render ---------- */
+// birthday banner closed with the cross: remembered per day on this device
+function bdDismissed(k) { try { return (JSON.parse(localStorage.getItem("agenda-bd-closed") || "[]")).includes(k); } catch (e) { return false; } }
+function bdDismiss(k) { try { const l = JSON.parse(localStorage.getItem("agenda-bd-closed") || "[]").filter(d => d >= addDays(todayKey(), -7)); l.push(k); localStorage.setItem("agenda-bd-closed", JSON.stringify(l)); } catch (e) {} }
 function render() {
   document.querySelectorAll("#tabs button, #bnav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.view === state.view)));
   const main = document.getElementById("main");
@@ -1241,6 +1271,15 @@ function render() {
   else if (state.slow) notice = `<div class="notice">Je opgeslagen planning is nog niet bereikbaar. Wat je ziet kan verouderd zijn.</div>`;
   else if (state.mode === "local") notice = `<div class="notice"><strong>Let op:</strong> je planning wordt alleen in deze browser bewaard.</div>`;
   if (state.readOnly) notice += `<div class="notice">Je kunt deze planner alleen bekijken.</div>`;
+  const bdDay = state.view === "dag" ? state.cursor : todayKey(), bds = birthdaysOn(bdDay);
+  if (bds.length && !bdDismissed(bdDay)) {
+    const one = bds.length === 1;
+    const who = bds.map(b => `<b>${esc(b.title)}</b>${!one && ageOn(b, bdDay) ? ` (${ageOn(b, bdDay)})` : ""}`);
+    const list = who.length > 1 ? who.slice(0, -1).join(", ") + " en " + who[who.length - 1] : who[0];
+    const when = bdDay === todayKey() ? "Vandaag" : bdDay === addDays(todayKey(), 1) ? "Morgen" : `Op ${esc(fmtShort(bdDay))}`;
+    const age = one && ageOn(bds[0], bdDay) ? ` <span class="muted">(wordt ${ageOn(bds[0], bdDay)})</span>` : "";
+    notice = `<div class="bd-banner"><span class="bd-cake" aria-hidden="true">🎂</span><span>${when} ${one ? "is" : "zijn"} ${list} jarig!${age}</span><button type="button" class="bd-close" data-act="bd-dismiss" data-date="${bdDay}" aria-label="Melding sluiten">×</button></div>` + notice;
+  }
   const v = { dag: viewDay, week: viewWeek, maand: viewMonth, lijst: viewList, todos: viewTodos, deadlines: viewDeadlines, gedaan: viewDone }[state.view];
   const focusId = document.activeElement && document.activeElement.closest("form[data-quick]") ? document.activeElement.closest("form[data-quick]").dataset.date + "|" + document.activeElement.name : null;
   main.innerHTML = notice + v();
@@ -1263,27 +1302,30 @@ function openModal(item) {
   ov.innerHTML = `<form class="modal" id="item-form" role="dialog" aria-modal="true" aria-labelledby="m-title">
     <h2 id="m-title">${isNew ? "Nieuw item" : "Bewerken"}</h2>
     <div class="kinds" role="radiogroup" aria-label="Soort">
-      ${["event", "deadline", "task"].map(k => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? "checked" : ""}>${KIND_LABEL[k]}</label>`).join("")}
+      ${["event", "deadline", "task", "birthday"].map(k => `<label><input type="radio" name="kind" value="${k}" ${item.kind === k ? "checked" : ""}>${KIND_LABEL[k]}</label>`).join("")}
     </div>
     <div class="fields">
       <div class="field full sugg-wrap"><label for="f-title">Titel</label><input id="f-title" name="title" required value="${esc(item.title)}" autocomplete="off" autocapitalize="sentences" aria-autocomplete="list" aria-controls="f-sugg"><div class="sugg" id="f-sugg" role="listbox" hidden></div></div>
-      <div class="field full"><label>Categorie</label><div class="cats" id="f-cats">${catRadios(item.cat)}</div>
+      <div class="field full" data-for="event deadline task"><label>Categorie</label><div class="cats" id="f-cats">${catRadios(item.cat)}</div>
         <div class="newcat" id="newcat" hidden><input id="f-newcat" placeholder="Naam nieuwe categorie" maxlength="40" autocomplete="off"><input type="color" id="f-newcolor" value="${SWATCHES[CATS.length % SWATCHES.length]}" aria-label="Kleur"><button class="btn small" type="button" data-act="cat-inline-add">Toevoegen</button></div></div>
-      <div class="field"><label for="f-date">Datum</label><input id="f-date" type="date" name="date" value="${esc(item.date)}"></div>
+      <div class="field"><label for="f-date" data-lbl-date>Datum</label><input id="f-date" type="date" name="date" value="${esc(item.date)}"></div>
       <div class="field" data-for="task event"><label for="f-enddate">Tot en met <span style="text-transform:none;letter-spacing:0;font-weight:600">(meerdere dagen)</span></label><input id="f-enddate" type="date" name="endDate" value="${esc(item.endDate || "")}"></div>
       <div class="field" data-for="task event"><label for="f-subject">Vak / project</label><input id="f-subject" name="subject" value="${esc(item.subject || "")}" list="dl-subjects" autocomplete="off"></div>
-      <div class="field"><label for="f-start" data-lbl-start>Begintijd</label>${timePicker("start", item.start, true, "f-start")}</div>
+      <div class="field" data-for="event deadline task"><label for="f-start" data-lbl-start>Begintijd</label>${timePicker("start", item.start, true, "f-start")}</div>
       <div class="field" data-for="task event"><label for="f-end">Eindtijd</label>${timePicker("end", item.end, true, "f-end")}</div>
       <div class="field full" data-for="task"><label for="f-dl">Hoort bij deadline</label><select id="f-dl" name="deadlineId"><option value="">Geen</option>${dls.map(d => `<option value="${esc(d.id)}" ${d.id === item.deadlineId ? "selected" : ""}>${esc(d.title)} · ${esc(fmtShort(d.date))}</option>`).join("")}</select></div>
       <div class="field full"><label for="f-notes">Notities</label><textarea id="f-notes" name="notes">${esc(item.notes || "")}</textarea></div>
-      ${isNew ? `<div class="field" data-for="event task"><label for="f-repeat">Wekelijks herhalen</label><select id="f-repeat" name="repeat"><option value="0">Niet herhalen</option>${[2,4,6,8,10,12,16,20].map(n => `<option value="${n - 1}">${n} weken</option>`).join("")}</select></div>` : ""}
+      ${isNew ? `<div class="field" data-for="event task deadline"><label for="f-repeat">Herhalen</label><select id="f-repeat" name="repeat"><option value="">Niet herhalen</option>
+        <optgroup label="Elke week">${[2,4,6,8,10,12,16,20,26,52].map(n => `<option value="w:${n}">Elke week · ${n} weken</option>`).join("")}</optgroup>
+        <optgroup label="Elke maand, zelfde dag">${[2,3,4,6,9,12,18,24].map(n => `<option value="m:${n}">Elke maand · ${n} maanden</option>`).join("")}</optgroup></select>
+        <p class="hint" style="margin:4px 0 0" data-rep-hint></p></div>` : ""}
       <p class="hint" data-hint></p>
     </div>
     <div class="modal-foot">
       <button class="btn primary" type="submit" ${state.readOnly ? "disabled" : ""}>Opslaan</button>
       <button class="btn" type="button" data-act="close">Annuleren</button>
       <span class="spacer"></span>
-      ${!isNew && item.kind !== "event" ? `<label class="switch"><input type="checkbox" name="done" ${item.done ? "checked" : ""}> Gedaan</label>` : ""}
+      ${!isNew && item.kind !== "event" && item.kind !== "birthday" ? `<label class="switch"><input type="checkbox" name="done" ${item.done ? "checked" : ""}> Gedaan</label>` : ""}
       ${!isNew ? `<button class="btn danger ghost" type="button" data-act="delete" ${state.readOnly ? "disabled" : ""}>Verwijderen</button>` : ""}
     </div></form>`;
   ov.hidden = false;
@@ -1450,15 +1492,31 @@ function applySuggestion(i) {
 }
 document.addEventListener("input", e => { if (e.target.id === "f-title") renderSuggestions(); });
 document.addEventListener("focusout", e => { if (e.target.id === "f-title") setTimeout(() => { const b = document.getElementById("f-sugg"); if (b && !b.contains(document.activeElement)) b.hidden = true; }, 200); });
+function syncRepeatHint() {
+  const f = document.getElementById("item-form"); if (!f || !f.elements.repeat) return;
+  const h = f.querySelector("[data-rep-hint]"), v = f.elements.repeat.value, d = f.elements.date.value;
+  h.textContent = v.startsWith("m:") && d ? `Elke ${parse(d).getDate()}e van de maand.${parse(d).getDate() > 28 ? " In kortere maanden wordt het de laatste dag." : ""}`
+    : v.startsWith("w:") && d ? `Elke ${DOW_LONG[dowIdx(d)]}.` : "";
+}
+// same day of the month n months later (the 31st becomes the last day in shorter months)
+function addMonths(k, n) {
+  const d = parse(k), day = d.getDate(), t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+  t.setDate(Math.min(day, last)); return key(t);
+}
 function syncKind() {
   const f = document.getElementById("item-form"); if (!f) return;
   const kind = f.elements.kind.value;
   f.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(kind); });
   f.querySelector("[data-lbl-start]").textContent = kind === "deadline" ? "Inleveren om" : "Begintijd";
+  f.querySelector("[data-lbl-date]").textContent = kind === "birthday" ? "Geboortedatum" : "Datum";
+  f.elements.title.placeholder = kind === "birthday" ? "Naam, bijvoorbeeld Lisa" : "";
   f.elements.date.required = kind !== "task";
+  syncRepeatHint();
   f.querySelector("[data-hint]").textContent = {
     event: "Activiteiten (werk, afspraken, leuke dingen) zie je in dag, week en maand.",
     deadline: "Deadlines zie je overal, ook in de maand. Koppel er taken aan om je voortgang te zien.",
+    birthday: "Een verjaardag komt elk jaar vanzelf terug. Vul het geboortejaar in, dan zie je ook hoe oud iemand wordt. Weet je het jaar niet, kies dan dit jaar.",
     task: "Taken zie je alleen in de dag- en to-do-weergave. Zonder datum komen ze bij ‘Nog in te plannen’. Vul ‘tot en met’ in als je er meerdere dagen aan werkt.",
   }[kind];
 }
@@ -1547,6 +1605,7 @@ document.addEventListener("click", e => {
     toast(`Ingepland voor ${a.dataset.when === "0" ? "vandaag" : "morgen"}`);
   }
   else if (act === "close") closeModal();
+  else if (act === "bd-dismiss") { bdDismiss(a.dataset.date); render(); }
   else if (act === "sugg-pick") applySuggestion(Number(a.dataset.i));
   else if (act === "tp-open") { if (!a.disabled) openTP(a.closest(".tpick")); }
   else if (act === "tp-ok") {
@@ -1604,6 +1663,7 @@ document.addEventListener("change", e => {
   if (t.dataset && t.dataset.toggle) { if (t.checked) confetti(t); toggle(t.dataset.toggle); }
   else if (t.id === "week-tasks") { state.weekTasks = t.checked; try { localStorage.setItem("agenda-weektasks", t.checked ? "1" : "0"); } catch (err) {} render(); }
   else if (t.name === "kind" && t.closest("#item-form")) syncKind();
+  else if ((t.name === "repeat" || t.name === "date") && t.closest("#item-form")) syncRepeatHint();
   else if (t.classList && t.classList.contains("tp-native")) { const prev = t.dataset.prev; t.dataset.prev = t.value; tpChanged(t, prev); }
   else if (t.closest && t.closest("form[data-plan]") && (t.name === "pick" || t.name === "date")) {
     const pf = t.closest("form[data-plan]");
@@ -1672,13 +1732,16 @@ document.addEventListener("submit", e => {
       notes: String(fd.get("notes") || ""), deadlineId: kind === "task" ? (fd.get("deadlineId") || "") : "" };
     if (!it.title) return;
     if (!it.date && it.start) it.date = state.view === "dag" ? state.cursor : todayKey();
-    if (kind === "event") { it.done = false; it.doneAt = null; }
+    if (kind === "birthday") { Object.assign(it, { start: "", end: "", endDate: "", subject: "", deadlineId: "", cat: CAT[it.cat] ? it.cat : defaultCat("leuk") }); if (!it.date) { toast("Vul de geboortedatum in."); return; } }
+    if (kind === "event" || kind === "birthday") { it.done = false; it.doneAt = null; }
     else if (f.elements.done) { const d = f.elements.done.checked; if (d !== !!editing.done) { it.done = d; it.doneAt = d ? new Date().toISOString() : null; } }
     save(it);
-    const rep = Number(fd.get("repeat") || 0);
-    if (rep > 0 && it.date) for (let i = 1; i <= rep; i++) save({ ...it, id: uid(), date: addDays(it.date, 7 * i), endDate: it.endDate ? addDays(it.endDate, 7 * i) : "" });
+    const repV = kind === "birthday" ? "" : String(fd.get("repeat") || ""), repN = Number(repV.slice(2)) || 0, monthly = repV.startsWith("m:");
+    const shift = (k, i) => monthly ? addMonths(k, i) : addDays(k, 7 * i);
+    if (repN > 1 && it.date) for (let i = 1; i < repN; i++) save({ ...it, id: uid(), date: shift(it.date, i), endDate: it.endDate ? shift(it.endDate, i) : "" });
+    const rep = repN > 1 ? repN - 1 : 0;
     closeModal(); render();
-    toast(rep > 0 ? `Opgeslagen voor ${rep + 1} weken` : "Opgeslagen");
+    toast(rep > 0 ? `Opgeslagen voor ${rep + 1} ${monthly ? "maanden" : "weken"}` : kind === "birthday" ? "Verjaardag opgeslagen" : "Opgeslagen");
   }
 });
 window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v !== state.view) { state.view = v; render(); } });
