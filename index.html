@@ -659,6 +659,9 @@ body.modal-open { overflow: hidden; }
 .mpill.bd { background: color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; color: var(--ink) !important; }
 .chip.birthday { background: color-mix(in srgb, var(--accent) 14%, var(--surface)) !important; }
 .chip.birthday::after { background: var(--accent) !important; }
+
+/* Birthday banner: white card */
+.bd-banner { background: var(--surface) !important; border-color: var(--line) !important; box-shadow: 0 1px 3px rgb(0 0 0 / .05); }
 </style>
 
 </head>
@@ -1271,7 +1274,7 @@ function render() {
   else if (state.slow) notice = `<div class="notice">Je opgeslagen planning is nog niet bereikbaar. Wat je ziet kan verouderd zijn.</div>`;
   else if (state.mode === "local") notice = `<div class="notice"><strong>Let op:</strong> je planning wordt alleen in deze browser bewaard.</div>`;
   if (state.readOnly) notice += `<div class="notice">Je kunt deze planner alleen bekijken.</div>`;
-  const bdDay = state.view === "dag" ? state.cursor : todayKey(), bds = birthdaysOn(bdDay);
+  const bdDay = todayKey(), bds = birthdaysOn(bdDay); // only on the birthday itself
   if (bds.length && !bdDismissed(bdDay)) {
     const one = bds.length === 1;
     const who = bds.map(b => `<b>${esc(b.title)}</b>${!one && ageOn(b, bdDay) ? ` (${ageOn(b, bdDay)})` : ""}`);
